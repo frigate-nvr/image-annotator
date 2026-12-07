@@ -75,6 +75,7 @@ const BoundingBox = (props: IBoundingBoxProps) => {
 
   return (
     <Rnd
+      data-testid="bounding-box"
       className={`${props.className ?? ""} border-solid`}
       style={{
         zIndex: props.zIndex,
@@ -175,6 +176,7 @@ const BoundingBox = (props: IBoundingBoxProps) => {
         }}
       >
         <div
+          data-testid="bounding-box-delete"
           className="flex h-6 w-6 flex-shrink-0 cursor-pointer items-center justify-center rounded-full bg-red-400"
           onClick={props.onClickDelete}
         >
@@ -195,6 +197,7 @@ const BoundingBox = (props: IBoundingBoxProps) => {
         </div>
         {editable && (
           <div
+            data-testid="bounding-box-edit"
             className="flex h-6 w-6 flex-shrink-0 cursor-pointer items-center justify-center rounded-full bg-blue-400"
             onClick={props.onClickEdit}
           >
