@@ -28,7 +28,16 @@ In a host app built with Tailwind 4, 1.0.14 breaks in one way and looks differen
 | `focus:ring` | 3px ring | 1px ring | Thinner focus ring on the same two controls |
 | `focus:ring-opacity-50` | ring colour at 50% | not generated | Fully opaque focus ring |
 
-These generate the same CSS in both versions and need no change: `rounded` (0.25rem), `flex-shrink-0`, `shadow-xl`, `shadow-inner`, `space-x-2`, the `opacity-30` backdrop, and every colour, spacing and sizing class the components use.
+These generate the same CSS in both versions and need no change: `rounded` (0.25rem), `flex-shrink-0`, `shadow-xl`, `shadow-inner`, `space-x-2`, the `opacity-30` backdrop, and every spacing and sizing class the components use. The `primary-*` colours are the same too, because the host defines them.
+
+### Defaults that Tailwind 4 changed
+
+The components also rely on two of Tailwind's defaults, which Tailwind 4 changed. These are host-wide theme settings, not the library's classes, so no class change can fix them:
+
+- **The default font.** Tailwind 4.3.5's `--font-sans` is `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, …`. Tailwind 3's is `ui-sans-serif, system-ui, sans-serif, …`. On many systems these resolve to different fonts, so all text, and the toolbar's layout, changes width. (`--font-mono` is the same in both.)
+- **The default palette.** Tailwind 4 redefined its colours in `oklch`, with different values. For example, `red-500` is `oklch(63.7% .237 25.331)` against v3's `rgb(239 68 68)`. The components use `slate`, `gray`, `red`, `green` and `blue`.
+
+Tailwind 4 hosts that want the annotator to look as it does under Tailwind 3 set v3's values for both (see the README changes in step 7). With those settings, the test host's screenshots match Tailwind 3 once step 6 is applied.
 
 Tailwind 4's base styles also stop giving `<button>` a pointer cursor. That is a host-wide change, and hosts restore it with one CSS rule (see the README changes below). The library's buttons work either way.
 
@@ -121,6 +130,7 @@ test/hosts/tailwind4/   Tailwind 4, @tailwindcss/vite, @tailwindcss/forms; CSS: 
 - Each host is a small Vite app with its own `package.json` holding only its Tailwind packages.
 - It imports the library from `dist/` (a Vite alias for `@frigate-nvr/image-annotator`). It takes React, Headless UI and the other dependencies from the repository root, with `resolve.dedupe: ['react', 'react-dom']`, so there is exactly one React.
 - Both hosts define the same `primary` palette and font sizes as `tailwind.config.js`, because hosts are expected to provide them.
+- The `tailwind4` host also sets Tailwind 3's default font and the v3 values of the palettes the components use, as the README will tell Tailwind 4 hosts to (step 7; see "Defaults that Tailwind 4 changed").
 - Neither adds any CSS of its own beyond what the README will tell hosts to add (step 7).
 
 **Scenarios:** each host serves one page per scenario, chosen by a query parameter, with the same fixtures in both. Callbacks record their arguments on `window` (for example `window.__calls`) for the browser tests to read.
@@ -181,8 +191,9 @@ Add the browser tests to CI: build, start both hosts, run both projects, and upl
 - **Use an absolute pixel tolerance (`maxDiffPixels`, about 50), not a ratio.** A ratio such as 0.2% of the page is enough to let a real layout change through, for example text wrapping onto a second line.
 
 **Tailwind 4:** capture the `tailwind4` host too, but **compare it with the `tailwind3` baselines** rather than keeping its own. Do this with a small script, or by pointing the `tailwind4` project at the `tailwind3` snapshot directory.
+- The `tailwind4` host sets v3's font and colours (step 3), so the comparison shows only what the library's classes do.
 - Against 1.0.14, the dialogs, the shadow and the focus-ring scenarios differ. Record which ones in the pull request.
-- After step 6 they should all match. Any remaining difference has to be explained, for example placeholder colour, which Tailwind 4 derives from the text colour.
+- After step 6, every Tailwind 4 screenshot should match the Tailwind 3 baselines. Any remaining difference has to be explained, for example placeholder colour, which Tailwind 4 derives from the text colour.
 
 ## Step 6: the class changes
 
@@ -237,6 +248,73 @@ Leave `rounded`, `focus:border-primary-300`, `focus:ring-offset-0` and `border-g
        }
      }
      ```
+   - **Tailwind 4 only:** to look as it does under Tailwind 3, the annotator needs Tailwind 3's default font and the v3 values of the palettes it uses. Tailwind 4 changed both defaults, and the library relies on them (see "Defaults that Tailwind 4 changed"). Add to the CSS that imports Tailwind:
+     ```css
+     @theme {
+       --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+       --color-slate-50: #f8fafc;
+       --color-slate-100: #f1f5f9;
+       --color-slate-200: #e2e8f0;
+       --color-slate-300: #cbd5e1;
+       --color-slate-400: #94a3b8;
+       --color-slate-500: #64748b;
+       --color-slate-600: #475569;
+       --color-slate-700: #334155;
+       --color-slate-800: #1e293b;
+       --color-slate-900: #0f172a;
+       --color-slate-950: #020617;
+
+       --color-gray-50: #f9fafb;
+       --color-gray-100: #f3f4f6;
+       --color-gray-200: #e5e7eb;
+       --color-gray-300: #d1d5db;
+       --color-gray-400: #9ca3af;
+       --color-gray-500: #6b7280;
+       --color-gray-600: #4b5563;
+       --color-gray-700: #374151;
+       --color-gray-800: #1f2937;
+       --color-gray-900: #111827;
+       --color-gray-950: #030712;
+
+       --color-red-50: #fef2f2;
+       --color-red-100: #fee2e2;
+       --color-red-200: #fecaca;
+       --color-red-300: #fca5a5;
+       --color-red-400: #f87171;
+       --color-red-500: #ef4444;
+       --color-red-600: #dc2626;
+       --color-red-700: #b91c1c;
+       --color-red-800: #991b1b;
+       --color-red-900: #7f1d1d;
+       --color-red-950: #450a0a;
+
+       --color-green-50: #f0fdf4;
+       --color-green-100: #dcfce7;
+       --color-green-200: #bbf7d0;
+       --color-green-300: #86efac;
+       --color-green-400: #4ade80;
+       --color-green-500: #22c55e;
+       --color-green-600: #16a34a;
+       --color-green-700: #15803d;
+       --color-green-800: #166534;
+       --color-green-900: #14532d;
+       --color-green-950: #052e16;
+
+       --color-blue-50: #eff6ff;
+       --color-blue-100: #dbeafe;
+       --color-blue-200: #bfdbfe;
+       --color-blue-300: #93c5fd;
+       --color-blue-400: #60a5fa;
+       --color-blue-500: #3b82f6;
+       --color-blue-600: #2563eb;
+       --color-blue-700: #1d4ed8;
+       --color-blue-800: #1e40af;
+       --color-blue-900: #1e3a8a;
+       --color-blue-950: #172554;
+     }
+     ```
+     These settings apply to the whole app. A host that prefers Tailwind 4's own font and colours can leave them out; the annotator then follows the host's look.
 3. **Guard against regressions:** a script, run in `npm run lint` and CI, that fails on classes that render differently in Tailwind 3 and 4 or exist in only one of them. A starting point:
 
    ```sh
