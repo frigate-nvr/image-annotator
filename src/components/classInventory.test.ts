@@ -1,9 +1,9 @@
-import { readFileSync, readdirSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readFileSync, readdirSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-import ts from "typescript";
-import { expect, it } from "vitest";
+import ts from 'typescript'
+import { expect, it } from 'vitest'
 
 // Guards the Tailwind class changes (docs/tailwind-4.md, step 6): every class
 // name used under src/components, as written in the source, compared with
@@ -11,13 +11,13 @@ import { expect, it } from "vitest";
 // lists. Line numbers are deliberately left out so that unrelated edits don't
 // change it.
 
-const componentsDir = dirname(fileURLToPath(import.meta.url));
+const componentsDir = dirname(fileURLToPath(import.meta.url))
 
-const collapse = (text: string) => text.replace(/\s+/g, " ").trim();
+const collapse = (text: string) => text.replace(/\s+/g, ' ').trim()
 
 /** String fragments (literals and template parts) anywhere under `node`. */
 function stringFragments(node: ts.Node): string[] {
-  const out: string[] = [];
+  const out: string[] = []
   const visit = (n: ts.Node) => {
     if (
       ts.isStringLiteral(n) ||
@@ -26,24 +26,18 @@ function stringFragments(node: ts.Node): string[] {
       ts.isTemplateMiddle(n) ||
       ts.isTemplateTail(n)
     ) {
-      out.push(n.text);
+      out.push(n.text)
     }
-    n.forEachChild(visit);
-  };
-  visit(node);
-  return out;
+    n.forEachChild(visit)
+  }
+  visit(node)
+  return out
 }
 
 function inventory(file: string, source: string) {
-  const sf = ts.createSourceFile(
-    file,
-    source,
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.TSX,
-  );
-  const entries: string[] = [];
-  const tokens: string[] = [];
+  const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  const entries: string[] = []
+  const tokens: string[] = []
 
   const visit = (node: ts.Node) => {
     // className="…", className={…}, and props that carry classes such as
@@ -53,87 +47,77 @@ function inventory(file: string, source: string) {
       /^className$|Class$/.test(node.name.getText(sf)) &&
       node.initializer
     ) {
-      const element = node.parent.parent as ts.JsxOpeningLikeElement;
-      const init = node.initializer;
-      let value: string;
+      const element = node.parent.parent as ts.JsxOpeningLikeElement
+      const init = node.initializer
+      let value: string
       if (ts.isStringLiteral(init)) {
-        value = JSON.stringify(init.text);
+        value = JSON.stringify(init.text)
       } else if (ts.isJsxExpression(init)) {
-        value = `{${collapse(init.expression?.getText(sf) ?? "")}}`;
+        value = `{${collapse(init.expression?.getText(sf) ?? '')}}`
       } else {
-        throw new Error(`${file}: unexpected ${node.name.getText(sf)} value`);
+        throw new Error(`${file}: unexpected ${node.name.getText(sf)} value`)
       }
-      entries.push(
-        `<${element.tagName.getText(sf)}> ${node.name.getText(sf)}=${value}`,
-      );
-      tokens.push(...stringFragments(node.initializer));
+      entries.push(`<${element.tagName.getText(sf)}> ${node.name.getText(sf)}=${value}`)
+      tokens.push(...stringFragments(node.initializer))
     }
 
     // classNames({ "a b": condition, … }) in Button
-    if (
-      ts.isCallExpression(node) &&
-      node.expression.getText(sf) === "classNames"
-    ) {
+    if (ts.isCallExpression(node) && node.expression.getText(sf) === 'classNames') {
       for (const arg of node.arguments) {
         if (!ts.isObjectLiteralExpression(arg)) {
-          throw new Error(`${file}: unexpected classNames argument`);
+          throw new Error(`${file}: unexpected classNames argument`)
         }
         for (const prop of arg.properties) {
           if (!ts.isPropertyAssignment(prop) || !ts.isStringLiteral(prop.name)) {
-            throw new Error(`${file}: unexpected classNames property`);
+            throw new Error(`${file}: unexpected classNames property`)
           }
           entries.push(
-            `classNames ${JSON.stringify(prop.name.text)}: ${collapse(prop.initializer.getText(sf))}`,
-          );
-          tokens.push(prop.name.text);
+            `classNames ${JSON.stringify(prop.name.text)}: ${collapse(prop.initializer.getText(sf))}`
+          )
+          tokens.push(prop.name.text)
         }
       }
     }
 
-    node.forEachChild(visit);
-  };
-  visit(sf);
+    node.forEachChild(visit)
+  }
+  visit(sf)
 
-  return { entries, tokens };
+  return { entries, tokens }
 }
 
-it("matches the committed inventory of class names", async () => {
+it('matches the committed inventory of class names', async () => {
   const files = readdirSync(componentsDir)
-    .filter((f) => f.endsWith(".tsx") && !f.endsWith(".test.tsx"))
-    .sort();
+    .filter((f) => f.endsWith('.tsx') && !f.endsWith('.test.tsx'))
+    .sort()
 
-  const sections: string[] = [];
-  const allTokens = new Set<string>();
+  const sections: string[] = []
+  const allTokens = new Set<string>()
   for (const file of files) {
-    const { entries, tokens } = inventory(
-      file,
-      readFileSync(join(componentsDir, file), "utf8"),
-    );
+    const { entries, tokens } = inventory(file, readFileSync(join(componentsDir, file), 'utf8'))
     if (entries.length === 0) {
-      continue;
+      continue
     }
-    sections.push(`## ${file}\n\n${entries.join("\n")}\n`);
+    sections.push(`## ${file}\n\n${entries.join('\n')}\n`)
     tokens
       .flatMap((t) => t.split(/\s+/))
       .filter(Boolean)
-      .forEach((t) => allTokens.add(t));
+      .forEach((t) => allTokens.add(t))
   }
 
-  const sorted = [...allTokens].sort();
+  const sorted = [...allTokens].sort()
   const output = [
-    "# Class names used under src/components",
-    "",
-    "Generated by src/components/classInventory.test.ts. Do not edit by hand;",
-    "see docs/tailwind-4.md (step 6) before updating.",
-    "",
+    '# Class names used under src/components',
+    '',
+    'Generated by src/components/classInventory.test.ts. Do not edit by hand;',
+    'see docs/tailwind-4.md (step 6) before updating.',
+    '',
     ...sections,
     `## Unique class names (${sorted.length})`,
-    "",
+    '',
     ...sorted,
-    "",
-  ].join("\n");
+    '',
+  ].join('\n')
 
-  await expect(output).toMatchFileSnapshot(
-    "./__snapshots__/class-inventory.md",
-  );
-});
+  await expect(output).toMatchFileSnapshot('./__snapshots__/class-inventory.md')
+})
