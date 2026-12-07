@@ -19,6 +19,7 @@
     "build": "tsc && vite build",
     "lint": "eslint . --ext ts,tsx",
     "test": "vitest run",
+    "test:browser": "playwright test",
     "hosts:install": "npm ci --prefix test/hosts/tailwind3 && npm ci --prefix test/hosts/tailwind4",
     "host:tw3": "npm run start --prefix test/hosts/tailwind3",
     "host:tw4": "npm run start --prefix test/hosts/tailwind4",
@@ -34,6 +35,7 @@
   "devDependencies": {
     "@chromatic-com/storybook": "^1.8.0",
     "@eslint/js": "^9.8.0",
+    "@playwright/test": "^1.65.2",
     "@storybook/addon-essentials": "^8.2.9",
     "@storybook/addon-interactions": "^8.2.9",
     "@storybook/addon-links": "^8.2.9",

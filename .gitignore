@@ -3,3 +3,6 @@ dist
 storybook-static
 *storybook.log
 *.tgz
+test-results
+playwright-report
+blob-report
