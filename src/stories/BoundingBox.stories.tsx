@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { BoundingBox, BoundingBoxType } from "../components/BoundingBox";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 import { useState } from "react";
+import back from "./assets/back.jpg";
 
 const meta: Meta<typeof BoundingBox> = {
   title: "BoundingBox",
@@ -53,7 +54,7 @@ const meta: Meta<typeof BoundingBox> = {
               <img
                 className="col-start-1 row-start-1 h-full w-full"
                 alt="annotate"
-                src="https://github.com/frigate-nvr/image-annotator/blob/main/src/stories/assets/back.jpg?raw=true"
+                src={back}
               />
               <BoundingBox {...args} />
             </div>

@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { ImageAnnotator } from "../components/ImageAnnotator";
+import back from "./assets/back.jpg";
+import back_small from "./assets/back_small.jpg";
 
 const meta: Meta<typeof ImageAnnotator> = {
   title: "ImageAnnotator",
@@ -13,7 +15,7 @@ type Story = StoryObj<typeof meta>;
 // More on writing stories with args: https://storybook.js.org/docs/writing-stories/args
 export const Default: Story = {
   args: {
-    imageUrl: 'https://github.com/frigate-nvr/image-annotator/blob/main/src/stories/assets/back.jpg?raw=true',
+    imageUrl: back,
     manageLabelUrl: 'https://frigate.video',
     annotations: [],
     suggestions: [],
@@ -28,7 +30,7 @@ export const Default: Story = {
 
 export const FalsePositives: Story = {
   args: {
-    imageUrl: 'https://github.com/frigate-nvr/image-annotator/blob/main/src/stories/assets/back.jpg?raw=true',
+    imageUrl: back,
     annotations: [],
     suggestions: [],
     falsePositives: [
@@ -47,7 +49,7 @@ export const FalsePositives: Story = {
 
 export const Suggestions: Story = {
   args: {
-    imageUrl: 'https://github.com/frigate-nvr/image-annotator/blob/main/src/stories/assets/back.jpg?raw=true',
+    imageUrl: back,
     annotations: [],
     suggestions: [
       {
@@ -67,7 +69,7 @@ export const Suggestions: Story = {
 
 export const SmallImage: Story = {
   args: {
-    imageUrl: 'https://github.com/frigate-nvr/image-annotator/blob/main/src/stories/assets/back_small.jpg?raw=true',
+    imageUrl: back_small,
     annotations: [],
     suggestions: [],
     falsePositives: [],
@@ -77,7 +79,7 @@ export const SmallImage: Story = {
 
 export const ManyLabels: Story = {
   args: {
-    imageUrl: 'https://github.com/frigate-nvr/image-annotator/blob/main/src/stories/assets/back.jpg?raw=true',
+    imageUrl: back,
     annotations: [],
     suggestions: [],
     falsePositives: [],
@@ -184,7 +186,7 @@ export const ManyLabels: Story = {
 
 export const DefaultLabel: Story = {
   args: {
-    imageUrl: 'https://github.com/frigate-nvr/image-annotator/blob/main/src/stories/assets/back.jpg?raw=true',
+    imageUrl: back,
     annotations: [],
     suggestions: [],
     falsePositives: [],
