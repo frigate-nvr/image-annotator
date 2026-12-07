@@ -9,7 +9,7 @@ import tailwindcss from "tailwindcss";
 export default defineConfig({
   plugins: [react(), dts({
     rollupTypes: true,
-    exclude: ['**/*.stories.tsx']
+    exclude: ['**/*.stories.tsx', '**/*.test.ts', '**/*.test.tsx', 'src/testing/**']
   })],
   build: {
     lib: {
@@ -19,7 +19,9 @@ export default defineConfig({
     rollupOptions: {
       external: ["react", "react-dom", 'react/jsx-runtime', "tailwindcss"],
       input: Object.fromEntries(
-        globSync(['src/components/**/*.tsx', 'src/index.ts']).map((file) => {
+        globSync(['src/components/**/*.tsx', 'src/index.ts'], {
+          ignore: ['**/*.test.tsx'],
+        }).map((file) => {
           // This remove `src/` as well as the file extension from each
           // file, so e.g. src/nested/foo.js becomes nested/foo
           const entryName = path.relative(
