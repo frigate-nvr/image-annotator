@@ -608,6 +608,7 @@ const ImageAnnotator = (props: IImageAnnotationProps) => {
       <TransformWrapper ref={transformRef} disabled={state.createMode || state.drawingMode} minScale={0.9}>
         {({ zoomIn, zoomOut, setTransform }) => (
           <div
+            data-testid="image-annotator"
             className="flex h-screen min-w-[600px] flex-col bg-slate-900"
             onKeyDown={onKeyDown}
             tabIndex={0}

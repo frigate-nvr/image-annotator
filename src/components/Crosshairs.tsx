@@ -42,6 +42,7 @@ const Crosshairs = (props: ICrosshairsProps) => {
 
   return (
     <div
+      data-testid="crosshairs"
       ref={ref}
       className={`${props.className} grid ${props.show ? "cursor-crosshair" : ""}`}
       onMouseMove={onMouseMove}
