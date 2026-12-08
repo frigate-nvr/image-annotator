@@ -25,7 +25,7 @@ const LabelDialog = (props: ILabelDialogProps) => (
       <span className="inline-block h-screen align-middle" aria-hidden="true">
         &#8203;
       </span>
-      <div className="inline-block w-full max-w-md p-6 my-8 overflow-hidden bg-white transition-all transform shadow-xl rounded-lg">
+      <div className="relative inline-block w-full max-w-md p-6 my-8 overflow-hidden bg-white shadow-xl rounded-lg">
         <div className="flex">
           <div className="ml-4 flex-auto">
             <DialogTitle className="text-gray-800 text-xl leading-6 font-medium">

@@ -8,9 +8,9 @@ see docs/tailwind-4.md (step 6) before updating.
 <Rnd> className={`${props.className ?? ""} border-solid`}
 <mark> className={`absolute bottom-[-25px] right-[-2px] ${props.type === BoundingBoxType.falsePositive ? "line-through" : ""} decoration-2`}
 <div> className="absolute right-[-27px] z-20 grid grid-rows-1"
-<div> className="flex h-6 w-6 flex-shrink-0 cursor-pointer items-center justify-center rounded-full bg-red-400"
+<div> className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-red-400"
 <svg> className="h-6 w-6"
-<div> className="flex h-6 w-6 flex-shrink-0 cursor-pointer items-center justify-center rounded-full bg-blue-400"
+<div> className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-blue-400"
 <svg> className="h-4 w-4"
 
 ## Button.tsx
@@ -48,10 +48,10 @@ classNames "opacity-50 cursor-not-allowed pointer-events-none": props.disabled
 <img> className="col-start-1 row-start-1 h-full w-full"
 <Crosshairs> className={`col-start-1 row-start-1 ${(state.createMode && !state.drawingMode) ? 'z-10' : '-z-10'}`}
 <div> className="my-2 grid grid-cols-1 gap-y-2"
-<select> className="w-full rounded-md border-gray-300 shadow-sm focus:border-primary-300 focus:ring focus:ring-primary-200 focus:ring-opacity-50"
+<select> className="w-full rounded-md border-gray-300 shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] focus:border-primary-300 focus:ring-[3px] focus:ring-primary-200/50"
 <a> className="text-primary-500 hover:text-primary-600 underline text-sm"
 <div> className="flex items-center"
-<input> className="border-gray-300 text-primary-600 shadow-sm hover:border-gray-300 focus:border-primary-300 focus:ring focus:ring-primary-200 focus:ring-opacity-50 focus:ring-offset-0 rounded"
+<input> className="border-gray-300 text-primary-600 shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] hover:border-gray-300 focus:border-primary-300 focus:ring-[3px] focus:ring-primary-200/50 focus:ring-offset-0 rounded"
 <label> className="ml-2"
 <div> className="grid w-full grid-cols-2 place-content-center gap-2 p-5"
 <div> className="justify-self-end"
@@ -67,7 +67,7 @@ classNames "opacity-50 cursor-not-allowed pointer-events-none": props.disabled
 <div> className="flex items-center justify-center min-h-screen"
 <div> className="fixed inset-0 bg-black opacity-30"
 <span> className="inline-block h-screen align-middle"
-<div> className="inline-block w-full max-w-3xl p-6 my-8 overflow-hidden bg-white transition-all transform shadow-xl rounded-lg"
+<div> className="relative inline-block w-full max-w-3xl p-6 my-8 overflow-hidden bg-white shadow-xl rounded-lg"
 <div> className="flex"
 <div> className="mx-4 flex-auto"
 <DialogTitle> className="text-gray-800 text-xl leading-6 font-medium"
@@ -80,7 +80,7 @@ classNames "opacity-50 cursor-not-allowed pointer-events-none": props.disabled
 <div> className="flex items-center justify-center min-h-screen"
 <div> className="fixed inset-0 bg-black opacity-30"
 <span> className="inline-block h-screen align-middle"
-<div> className="inline-block w-full max-w-md p-6 my-8 overflow-hidden bg-white transition-all transform shadow-xl rounded-lg"
+<div> className="relative inline-block w-full max-w-md p-6 my-8 overflow-hidden bg-white shadow-xl rounded-lg"
 <div> className="flex"
 <div> className="ml-4 flex-auto"
 <DialogTitle> className="text-gray-800 text-xl leading-6 font-medium"
@@ -92,14 +92,14 @@ classNames "opacity-50 cursor-not-allowed pointer-events-none": props.disabled
 <div> className="flex items-center justify-center min-h-screen"
 <div> className="fixed inset-0 bg-black opacity-30"
 <span> className="inline-block h-screen align-middle"
-<div> className={`inline-block w-full ${ props.maxWidthClass ?? "max-w-md" } p-6 my-8 overflow-hidden bg-white transition-all transform shadow-xl rounded-lg`}
+<div> className={`relative inline-block w-full ${ props.maxWidthClass ?? "max-w-md" } p-6 my-8 overflow-hidden bg-white shadow-xl rounded-lg`}
 <div> className="flex w-full"
 <div> className="ml-4 w-full"
 <DialogTitle> className="text-gray-800 text-xl leading-6 font-medium"
 <div> className="mt-2 text-sm text-gray-600"
 <div> className="mt-4 flex justify-end space-x-2"
 
-## Unique class names (138)
+## Unique class names (136)
 
 -z-10
 absolute
@@ -138,13 +138,11 @@ flex
 flex-auto
 flex-col
 flex-initial
-flex-shrink-0
 flex-wrap
 focus:border-primary-300
-focus:ring
+focus:ring-[3px]
 focus:ring-offset-0
-focus:ring-opacity-50
-focus:ring-primary-200
+focus:ring-primary-200/50
 font-extrabold
 font-medium
 font-mono
@@ -206,6 +204,7 @@ px-4
 px-6
 py-2
 py-4
+relative
 right-[-27px]
 right-[-2px]
 rounded
@@ -213,9 +212,10 @@ rounded-full
 rounded-lg
 rounded-md
 row-start-1
+shadow-[0_1px_2px_0_rgb(0_0_0/0.05)]
 shadow-inner
-shadow-sm
 shadow-xl
+shrink-0
 space-x-2
 text-base
 text-gray-600
@@ -229,8 +229,6 @@ text-white
 text-xl
 text-xs
 top-0
-transform
-transition-all
 underline
 w-4
 w-5

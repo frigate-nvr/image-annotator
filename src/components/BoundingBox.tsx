@@ -177,7 +177,7 @@ const BoundingBox = (props: IBoundingBoxProps) => {
       >
         <div
           data-testid="bounding-box-delete"
-          className="flex h-6 w-6 flex-shrink-0 cursor-pointer items-center justify-center rounded-full bg-red-400"
+          className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-red-400"
           onClick={props.onClickDelete}
         >
           <svg
@@ -198,7 +198,7 @@ const BoundingBox = (props: IBoundingBoxProps) => {
         {editable && (
           <div
             data-testid="bounding-box-edit"
-            className="flex h-6 w-6 flex-shrink-0 cursor-pointer items-center justify-center rounded-full bg-blue-400"
+            className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-blue-400"
             onClick={props.onClickEdit}
           >
             <svg

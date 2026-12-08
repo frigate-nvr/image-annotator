@@ -838,7 +838,7 @@ const ImageAnnotator = (props: IImageAnnotationProps) => {
         <div className="my-2 grid grid-cols-1 gap-y-2">
           <div>
             <select
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-primary-300 focus:ring focus:ring-primary-200 focus:ring-opacity-50"
+              className="w-full rounded-md border-gray-300 shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] focus:border-primary-300 focus:ring-[3px] focus:ring-primary-200/50"
               value={state.selectedLabel}
               onChange={(e) => {
                 setState({ ...state, selectedLabel: e.target.value });
@@ -858,7 +858,7 @@ const ImageAnnotator = (props: IImageAnnotationProps) => {
           <div className="flex items-center">
             <input
               id="difficult"
-              className="border-gray-300 text-primary-600 shadow-sm hover:border-gray-300 focus:border-primary-300 focus:ring focus:ring-primary-200 focus:ring-opacity-50 focus:ring-offset-0 rounded"
+              className="border-gray-300 text-primary-600 shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] hover:border-gray-300 focus:border-primary-300 focus:ring-[3px] focus:ring-primary-200/50 focus:ring-offset-0 rounded"
               type="checkbox"
               checked={state.difficult}
               onChange={(e) => {

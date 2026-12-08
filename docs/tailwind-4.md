@@ -333,10 +333,10 @@ These came up while reading the code. Leave them as they are in this work, so th
 
 ## Checklist
 
-- [ ] Step 1: lint passes, local story image, pull-request CI
-- [ ] Step 2: unit and integration tests, class inventory snapshot
-- [ ] Step 3: `tailwind3` and `tailwind4` test hosts on `dist/`
-- [ ] Step 4: browser tests on both hosts; dialog specs fail on `tailwind4` (`test.fail()`)
-- [ ] Step 5: visual baselines on `tailwind3`; `tailwind4` differences recorded
-- [ ] Step 6: class changes; Tailwind 3 baselines unchanged, Tailwind 4 green
+- [x] Step 1: lint passes, local story image, pull-request CI
+- [x] Step 2: unit and integration tests, class inventory snapshot
+- [x] Step 3: `tailwind3` and `tailwind4` test hosts on `dist/`
+- [x] Step 4: browser tests on both hosts; dialog specs fail on `tailwind4` (`test.fail()`)
+- [x] Step 5: visual baselines on `tailwind3`; `tailwind4` differences recorded
+- [x] Step 6: class changes; Tailwind 3 baselines unchanged, Tailwind 4 green
 - [ ] Step 7: peer range, README, guard, 1.1.0 released

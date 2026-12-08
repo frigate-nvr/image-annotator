@@ -24,5 +24,39 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npx tsc -p .
+      - run: npm test
       - run: npm run build
       - run: npx storybook build
+
+  browser:
+    runs-on: ubuntu-latest
+    # The pinned environment the visual baselines were made in. Keep the tag
+    # in step with @playwright/test in package.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run hosts:install
+      - run: npx tsc -p test
+      # Functional tests on both hosts in Chromium, Firefox and WebKit, plus
+      # the visual tests: tailwind3 against the baselines, and tailwind4
+      # against the same baselines.
+      - run: npx playwright test
+        env:
+          VISUAL: 1
+          VISUAL_TAILWIND4: 1
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: |
+            test-results
+            playwright-report
+          retention-days: 14

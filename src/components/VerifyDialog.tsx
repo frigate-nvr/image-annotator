@@ -28,9 +28,9 @@ const VerifyDialog = (props: IVerifyDialogProps) => (
         &#8203;
       </span>
       <div
-        className={`inline-block w-full ${
+        className={`relative inline-block w-full ${
           props.maxWidthClass ?? "max-w-md"
-        } p-6 my-8 overflow-hidden bg-white transition-all transform shadow-xl rounded-lg`}
+        } p-6 my-8 overflow-hidden bg-white shadow-xl rounded-lg`}
       >
         <div className="flex w-full">
           <div className="ml-4 w-full">
