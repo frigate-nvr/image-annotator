@@ -460,6 +460,10 @@ const ImageAnnotator = (props: IImageAnnotationProps) => {
     }
   };
 
+  // Read during render on purpose: the step size uses the zoom scale as of the
+  // last render, so the first arrow key press after a zoom still uses the old
+  // scale. Moving this into onKeyDown would change that behaviour.
+  // eslint-disable-next-line react-hooks/refs
   const stepSize = 5 / (transformRef.current?.instance.transformState.scale ?? 1);
   const onKeyDown: KeyboardEventHandler<HTMLDivElement> = (e) => {
     if (e.code === "Escape") {
@@ -541,7 +545,7 @@ const ImageAnnotator = (props: IImageAnnotationProps) => {
     }
   };
 
-  const onLoad = (_e: React.SyntheticEvent<HTMLImageElement>): Pad => {
+  const onLoad = (): Pad => {
     const pad = resize();
 
     setBBoxes(
@@ -619,6 +623,7 @@ const ImageAnnotator = (props: IImageAnnotationProps) => {
               <div className="flex flex-auto justify-center">
                 <button
                   type="button"
+                  aria-label="Zoom out"
                   onClick={() => {
                     zoomOut();
                   }}
@@ -642,6 +647,7 @@ const ImageAnnotator = (props: IImageAnnotationProps) => {
                 </button>
                 <button
                   type="button"
+                  aria-label="Zoom in"
                   onClick={() => {
                     zoomIn();
                   }}
@@ -733,8 +739,8 @@ const ImageAnnotator = (props: IImageAnnotationProps) => {
                     className="col-start-1 row-start-1 h-full w-full"
                     alt="annotate"
                     src={props.imageUrl}
-                    onLoad={(e) => {
-                      const pad = onLoad(e);
+                    onLoad={() => {
+                      const pad = onLoad();
                       setTransform(pad.leftPad, pad.topPad, 0.9, 0)
                     }}
                     style={{
