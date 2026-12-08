@@ -1,0 +1,27 @@
+{
+  // Type-checks the test hosts and the browser tests against the built
+  // library (run `npm run build` first): npx tsc -p test
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "types": ["vite/client", "node"],
+    "paths": {
+      "@frigate-nvr/image-annotator": ["../dist/index.d.ts"]
+    }
+  },
+  "include": [
+    "hosts/shared",
+    "hosts/tailwind3/src",
+    "hosts/tailwind4/src",
+    "hosts/*/vite.config.ts",
+    "browser",
+    "../playwright.config.ts"
+  ]
+}
