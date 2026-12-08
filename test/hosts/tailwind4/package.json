@@ -1,0 +1,16 @@
+{
+  "name": "image-annotator-host-tailwind4",
+  "private": true,
+  "type": "module",
+  "description": "Test host: renders the built library (dist/) with Tailwind CSS 4. See docs/tailwind-4.md.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "vite build && vite preview"
+  },
+  "devDependencies": {
+    "@tailwindcss/forms": "0.5.11",
+    "@tailwindcss/vite": "4.3.5",
+    "tailwindcss": "4.3.5"
+  }
+}
