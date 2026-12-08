@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-import { LABELS, annotator, failsOnTailwind4UntilStep6, openScenario } from './helpers'
+import { LABELS, annotator, openScenario } from './helpers'
 
 const VERIFY = 'Are all of the objects in this image labeled?'
 const DELETE_IMAGE = 'Are you sure you want to delete this image?'
@@ -17,12 +17,11 @@ async function expectNoDialog(page: Page) {
   await expect(page.getByRole('dialog')).toHaveCount(0)
 }
 
-// Every dialog, opened and then clicked for real. On Tailwind 4, 1.0.14's
-// dialog panels sit under the full-screen backdrop, so every click inside a
-// dialog is caught by the backdrop and these fail (marked test.fail there).
+// Every dialog, opened and then clicked for real, on both hosts. Under
+// Tailwind 4, 1.0.14's dialog panels were drawn under the full-screen
+// backdrop, which caught these clicks (docs/tailwind-4.md).
 test.describe('dialogs, clicked for real', () => {
   test('help: the ? button opens it and Close closes it', async ({ page }) => {
-    failsOnTailwind4UntilStep6()
     const a = await openScenario(page, 'all-boxes')
     await page.getByRole('button', { name: '?' }).click()
     const dialog = a.dialog('Keyboard shortcuts')
@@ -33,7 +32,6 @@ test.describe('dialogs, clicked for real', () => {
   })
 
   test('verify: confirming saves with every label verified', async ({ page }) => {
-    failsOnTailwind4UntilStep6()
     const a = await openScenario(page, 'all-boxes')
     await page.getByRole('button', { name: 'Verify & Save' }).click()
     const dialog = a.dialog(VERIFY)
@@ -59,7 +57,6 @@ test.describe('dialogs, clicked for real', () => {
   })
 
   test('verify: Cancel closes it without saving', async ({ page }) => {
-    failsOnTailwind4UntilStep6()
     const a = await openScenario(page, 'all-boxes')
     await page.getByRole('button', { name: 'Verify & Save' }).click()
 
@@ -70,7 +67,6 @@ test.describe('dialogs, clicked for real', () => {
   })
 
   test('delete image: confirming calls delete', async ({ page }) => {
-    failsOnTailwind4UntilStep6()
     const a = await openScenario(page, 'all-boxes')
     await page.getByRole('button', { name: 'Delete' }).click()
 
@@ -81,7 +77,6 @@ test.describe('dialogs, clicked for real', () => {
   })
 
   test('delete image: Cancel closes it without deleting', async ({ page }) => {
-    failsOnTailwind4UntilStep6()
     const a = await openScenario(page, 'all-boxes')
     await page.getByRole('button', { name: 'Delete' }).click()
 
@@ -94,7 +89,6 @@ test.describe('dialogs, clicked for real', () => {
   test('delete false positive: confirming removes it, and the save reports deleteFalsePositive', async ({
     page,
   }) => {
-    failsOnTailwind4UntilStep6()
     const a = await openScenario(page, 'all-boxes')
     await clickBoxControl(page, 'cat', 'delete')
 
@@ -110,7 +104,6 @@ test.describe('dialogs, clicked for real', () => {
   })
 
   test('delete false positive: Cancel keeps it', async ({ page }) => {
-    failsOnTailwind4UntilStep6()
     const a = await openScenario(page, 'all-boxes')
     await clickBoxControl(page, 'cat', 'delete')
 
@@ -123,7 +116,6 @@ test.describe('dialogs, clicked for real', () => {
   })
 
   test('label: pick a label, tick Difficult?, save', async ({ page }) => {
-    failsOnTailwind4UntilStep6()
     const a = await openScenario(page, 'all-boxes')
     await clickBoxControl(page, 'car', 'edit')
     const dialog = a.dialog('Annotate')
@@ -143,7 +135,6 @@ test.describe('dialogs, clicked for real', () => {
   })
 
   test('label: Cancel keeps the box as it was', async ({ page }) => {
-    failsOnTailwind4UntilStep6()
     const a = await openScenario(page, 'all-boxes')
     await clickBoxControl(page, 'car', 'edit')
     const dialog = a.dialog('Annotate')
@@ -159,8 +150,7 @@ test.describe('dialogs, clicked for real', () => {
   })
 })
 
-// Esc is handled by Headless UI on the keyboard, so it works on both
-// projects even while the backdrop catches clicks.
+// Esc is handled by Headless UI on the keyboard.
 test.describe('Esc closes each dialog', () => {
   const dialogs: [string, string | RegExp, (page: Page) => Promise<void>][] = [
     ['help', 'Keyboard shortcuts', (page) => page.getByRole('button', { name: '?' }).click()],

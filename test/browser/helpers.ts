@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 type Calls = Record<'save' | 'delete' | 'back' | 'nextImage', unknown[][]>
 
@@ -97,20 +97,6 @@ export async function drag(
   await page.mouse.down()
   await page.mouse.move(to.x, to.y, { steps: 10 })
   await page.mouse.up()
-}
-
-/**
- * Marks a dialog-clicking test as an expected failure on the tailwind4
- * project. With 1.0.14's classes, Tailwind 4 draws the dialog panels under the
- * full-screen backdrop, which catches every click: see docs/tailwind-4.md,
- * "What goes wrong under Tailwind 4". Step 6 of that document fixes the
- * classes and removes these markers.
- */
-export function failsOnTailwind4UntilStep6() {
-  test.fail(
-    test.info().project.name.startsWith('tailwind4'),
-    'docs/tailwind-4.md: dialog panels are drawn under the backdrop on Tailwind 4'
-  )
 }
 
 /** Normalised coordinates are compared within this tolerance (about 1px). */
