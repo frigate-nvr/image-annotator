@@ -1,6 +1,6 @@
 {
   "name": "@frigate-nvr/image-annotator",
-  "version": "1.0.14",
+  "version": "1.1.0",
   "description": "image annotator designed for frigate nvr",
   "repository": {
     "type": "git",
@@ -17,7 +17,8 @@
   },
   "scripts": {
     "build": "tsc && vite build",
-    "lint": "eslint . --ext ts,tsx",
+    "lint": "eslint . --ext ts,tsx && npm run lint:classes",
+    "lint:classes": "sh scripts/check-tailwind-classes.sh",
     "test": "vitest run",
     "test:browser": "playwright test",
     "test:visual": "sh scripts/playwright-docker.sh --project visual-tailwind3",
@@ -82,7 +83,7 @@
   "peerDependencies": {
     "react": ">=17.0.0",
     "react-dom": ">=17.0.0",
-    "tailwindcss": "^3.4.7"
+    "tailwindcss": "^3.4.7 || ^4.0.0"
   },
   "dependencies": {
     "@headlessui/react": "^2.1.2",
