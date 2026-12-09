@@ -76,36 +76,41 @@ test.describe('drawing', () => {
     expect(box.y + box.h).toBeGreaterThan(0.995)
   })
 
-  test('releasing past the image edge leaves the box unfinished until the next click on the image', async ({
+  test('releasing past the bottom-right edge finishes the box, clamped to the image', async ({
     page,
   }) => {
-    // NOTE (1.0.14): the mouse handlers are on the element that wraps the
-    // image, which is exactly the image's size, so a release outside the image
-    // is never seen. The draft box keeps following the pointer and has no
-    // label, so Space opens the label dialog instead of saving; the next click
-    // on the image finishes it there. The clamping to 0–1 in onMouseUp is
-    // therefore not reachable this way. Described as it is today; raised
-    // separately (docs/tailwind-4.md expected clamping here).
+    // 1.0.14 never saw a release outside the image: the draft box kept
+    // following the pointer, unlabeled, until the next click on the image.
     const a = await openScenario(page, 'empty')
     const r = await a.imageRect()
     await a.press('w')
     await drag(page, await a.at(0.8, 0.8), { x: r.x + r.width + 30, y: r.y + r.height + 20 })
 
-    const box = page.getByTestId('bounding-box')
-    await expect(box).toHaveCount(1)
-    await expect(box.locator('mark')).toHaveText('')
-
-    const p = await a.at(0.9, 0.9)
-    await page.mouse.move(p.x, p.y, { steps: 5 })
-    await page.mouse.down()
-    await page.mouse.up()
-
+    await expect(page.getByTestId('bounding-box').locator('mark')).toHaveText('person')
     const [[saved]] = await a.saveWithSpace()
     expect(saved.label).toBe('person')
     expectClose(saved.x, 0.8)
     expectClose(saved.y, 0.8)
-    expectClose(saved.w, 0.1)
-    expectClose(saved.h, 0.1)
+    expectClose(saved.w, 0.2)
+    expectClose(saved.h, 0.2)
+    expect(saved.x + saved.w).toBeLessThanOrEqual(1)
+    expect(saved.y + saved.h).toBeLessThanOrEqual(1)
+  })
+
+  test('releasing past the top-left edge finishes the box, clamped to the image', async ({
+    page,
+  }) => {
+    const a = await openScenario(page, 'empty')
+    const r = await a.imageRect()
+    await a.press('w')
+    await drag(page, await a.at(0.2, 0.3), { x: r.x - 30, y: r.y - 20 })
+
+    const [[saved]] = await a.saveWithSpace()
+    expect(saved.label).toBe('person')
+    expect(saved.x).toBe(0)
+    expect(saved.y).toBe(0)
+    expectClose(saved.w, 0.2)
+    expectClose(saved.h, 0.3)
   })
 })
 

@@ -7,7 +7,7 @@ import {
   useEffect,
 } from "react";
 
-import { Position, DraggableData } from "react-rnd";
+import { DraggableData } from "react-rnd";
 
 import { Button } from "./Button";
 import { Crosshairs } from "./Crosshairs";
@@ -168,23 +168,35 @@ const ImageAnnotator = (props: IImageAnnotationProps) => {
   }, [handleResize]);
 
   useEffect(() => {
+    // Pre-existing pattern, reported by react-hooks/set-state-in-effect only
+    // once the ref read during render was fixed (the rule stops at the first
+    // problem in a component). Deriving imageLoaded from the loaded URL would
+    // avoid it; left for a separate change.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setImageLoaded(false);
   }, [props.imageUrl]);
 
   const onResizeStop = (
     elem: HTMLElement,
-    position: Position,
+    direction: string,
     boxId: string,
   ) => {
     setBBoxes((prev) =>
       prev.map((a) => {
         if (a.id === boxId) {
+          const w = elem.offsetWidth / state.width;
+          const h = elem.offsetHeight / state.height;
+          // react-rnd misplaces the box when it is resized from a top or left
+          // handle while zoomed (its position is off by the zoom scale), so
+          // keep the opposite edge where it was instead of using its position
+          const fromLeft = /left/i.test(direction);
+          const fromTop = /top/i.test(direction);
           return {
             ...a,
-            x: position.x / state.width,
-            y: position.y / state.height,
-            w: elem.offsetWidth / state.width,
-            h: elem.offsetHeight / state.height,
+            x: fromLeft ? a.x + a.w - w : a.x,
+            y: fromTop ? a.y + a.h - h : a.y,
+            w,
+            h,
           };
         }
         return a;
@@ -239,93 +251,93 @@ const ImageAnnotator = (props: IImageAnnotationProps) => {
     }
   };
 
-  const onMouseUp: MouseEventHandler<HTMLImageElement> = (e) => {
-    if (state.drawingMode) {
-      const newId = Date.now().toString();
-      setState({
-        ...state,
-        drawingMode: false,
-        createMode: false,
-        selectedBox: newId,
-      });
-      setBBoxes((prev) =>
-        prev.reduce<Annotation[]>((out, a) => {
-          if (a.id === "draft") {
-            const scale = transformRef.current?.instance.transformState.scale ?? 1;
-            const bounds = ref.current?.getBoundingClientRect();
-            const x =
-              (e.clientX - (bounds?.left ?? 0)) / scale /
-              state.width;
-            const y =
-              (e.clientY - (bounds?.top ?? 0)) / scale /
-              state.height;
-
-            if (
-              state.selectedLabel &&
-              Math.min(
-                Math.abs(state.drawStartX - x),
-                Math.abs(state.drawStartY - y),
-              ) > 0.001
-            ) {
-              let left = Math.min(state.drawStartX, x);
-              let top = Math.min(state.drawStartY, y);
-              let width = Math.abs(state.drawStartX - x);
-              let height = Math.abs(state.drawStartY - y);
-              if (left < 0) {
-                width -= Math.abs(left);
-                left = 0;
-              }
-              if (top < 0) {
-                height -= Math.abs(top);
-                top = 0;
-              }
-              out.push({
-                ...a,
-                id: newId,
-                label: state.selectedLabel,
-                difficult: false,
-                x: left,
-                y: top,
-                w: Math.min(1.0 - left, width),
-                h: Math.min(1.0 - top, height),
-              });
-            }
-          } else {
-            out.push(a);
-          }
-          return out;
-        }, []),
-      );
-    }
+  /** The pointer's position on the image, normalised and clamped to 0–1. */
+  const pointOnImage = (clientX: number, clientY: number) => {
+    const scale = transformRef.current?.instance.transformState.scale ?? 1;
+    const bounds = ref.current?.getBoundingClientRect();
+    const clamp = (v: number) => Math.min(1.0, Math.max(0.0, v));
+    return {
+      x: clamp((clientX - (bounds?.left ?? 0)) / scale / state.width),
+      y: clamp((clientY - (bounds?.top ?? 0)) / scale / state.height),
+    };
   };
 
-  const onMouseMove: MouseEventHandler<HTMLImageElement> = (e) => {
-    if (state.drawingMode) {
-      setBBoxes((prev) =>
-        prev.map((a) => {
-          if (a.id === "draft") {
-            const scale = transformRef.current?.instance.transformState.scale ?? 1;
-            const bounds = ref.current?.getBoundingClientRect();
-            const x =
-              (e.pageX - (bounds?.left ?? 0)) / scale /
-              state.width;
-            const y =
-              (e.pageY - (bounds?.top ?? 0)) / scale /
-              state.height;
-
-            return {
+  const finishDrawing = (clientX: number, clientY: number) => {
+    const newId = Date.now().toString();
+    setState({
+      ...state,
+      drawingMode: false,
+      createMode: false,
+      selectedBox: newId,
+    });
+    const { x, y } = pointOnImage(clientX, clientY);
+    setBBoxes((prev) =>
+      prev.reduce<Annotation[]>((out, a) => {
+        if (a.id === "draft") {
+          if (
+            state.selectedLabel &&
+            Math.min(
+              Math.abs(state.drawStartX - x),
+              Math.abs(state.drawStartY - y),
+            ) > 0.001
+          ) {
+            out.push({
               ...a,
+              id: newId,
+              label: state.selectedLabel,
+              difficult: false,
               x: Math.min(state.drawStartX, x),
               y: Math.min(state.drawStartY, y),
               w: Math.abs(state.drawStartX - x),
               h: Math.abs(state.drawStartY - y),
-            };
+            });
           }
-          return a;
-        }),
-      );
-    }
+        } else {
+          out.push(a);
+        }
+        return out;
+      }, []),
+    );
   };
+
+  const updateDraft = (clientX: number, clientY: number) => {
+    const { x, y } = pointOnImage(clientX, clientY);
+    setBBoxes((prev) =>
+      prev.map((a) => {
+        if (a.id === "draft") {
+          return {
+            ...a,
+            x: Math.min(state.drawStartX, x),
+            y: Math.min(state.drawStartY, y),
+            w: Math.abs(state.drawStartX - x),
+            h: Math.abs(state.drawStartY - y),
+          };
+        }
+        return a;
+      }),
+    );
+  };
+
+  // While drawing, follow the pointer anywhere in the window, so that a
+  // release outside the image still finishes the box (clamped to the image).
+  // Re-subscribed on each render so the handlers see the current state.
+  useEffect(() => {
+    if (!state.drawingMode) {
+      return;
+    }
+    const onMove = (e: MouseEvent) => {
+      updateDraft(e.clientX, e.clientY);
+    };
+    const onUp = (e: MouseEvent) => {
+      finishDrawing(e.clientX, e.clientY);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+  });
 
   // a box drawn without a label cannot be saved, so creation is only
   // allowed when the camera has at least one label to assign
@@ -449,6 +461,9 @@ const ImageAnnotator = (props: IImageAnnotationProps) => {
   };
 
   const nextBox = (boxId?: string) => {
+    if (bboxes.length === 0) {
+      return undefined;
+    }
     if (!boxId) {
       return bboxes[0].id;
     }
@@ -460,12 +475,9 @@ const ImageAnnotator = (props: IImageAnnotationProps) => {
     }
   };
 
-  // Read during render on purpose: the step size uses the zoom scale as of the
-  // last render, so the first arrow key press after a zoom still uses the old
-  // scale. Moving this into onKeyDown would change that behaviour.
-  // eslint-disable-next-line react-hooks/refs
-  const stepSize = 5 / (transformRef.current?.instance.transformState.scale ?? 1);
   const onKeyDown: KeyboardEventHandler<HTMLDivElement> = (e) => {
+    // 5 screen pixels at the current zoom
+    const stepSize = 5 / (transformRef.current?.instance.transformState.scale ?? 1);
     if (e.code === "Escape") {
       if (state.createMode) {
         setState({ ...state, createMode: false });
@@ -498,14 +510,16 @@ const ImageAnnotator = (props: IImageAnnotationProps) => {
       setState({ ...state, selectedBox: undefined });
     }
     if (e.code === "Tab") {
-      const next = nextBox(state.selectedBox);
-      const box = getBox(next);
-      setState({
-        ...state,
-        selectedBox: next,
-        selectedLabel: box?.label ?? state.selectedLabel,
-      });
       e.preventDefault();
+      const next = nextBox(state.selectedBox);
+      if (next) {
+        const box = getBox(next);
+        setState({
+          ...state,
+          selectedBox: next,
+          selectedLabel: box?.label ?? state.selectedLabel,
+        });
+      }
     }
     if (e.code === "Space") {
       save(true);
@@ -732,8 +746,6 @@ const ImageAnnotator = (props: IImageAnnotationProps) => {
                 <div
                   className="grid place-content-center"
                   onMouseDown={onMouseDown}
-                  onMouseUp={onMouseUp}
-                  onMouseMove={onMouseMove}
                 >
                   <img
                     ref={ref}
@@ -801,8 +813,8 @@ const ImageAnnotator = (props: IImageAnnotationProps) => {
                       onDragStop={(_e, d) => {
                         onDragStop(d, box.id);
                       }}
-                      onResizeStop={(_e, _d, r: HTMLElement, _delta, p) => {
-                        onResizeStop(r, p, box.id);
+                      onResizeStop={(_e, direction, r: HTMLElement) => {
+                        onResizeStop(r, direction, box.id);
                       }}
                       onClickDelete={() => {
                         deleteBox(box.id);

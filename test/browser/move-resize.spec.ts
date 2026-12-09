@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { drag, expectClose, openScenario } from './helpers'
+import { drag, expectClose, openScenario, waitForStableBox } from './helpers'
 
 // The "car" box in test/hosts/shared/fixtures.ts
 const CAR = { x: 0.45, y: 0.4, w: 0.3, h: 0.3 }
@@ -54,16 +54,13 @@ test.describe('moving and resizing', () => {
     expectClose(saved.h, CAR.h + 20 / r.height)
   })
 
-  test('dragging the top-left handle grows the box, but moves its corner by the drag times the zoom scale', async ({
+  test('dragging the top-left handle resizes it from that corner, keeping the opposite corner fixed', async ({
     page,
   }) => {
-    // NOTE (1.0.14): the box grows by the full drag, but its top-left corner
-    // moves by the drag times the zoom scale (0.9, set when the image loads),
-    // so the opposite corner drifts by about 10% of the drag. This comes from
-    // react-rnd's handling of `scale` with top/left handles. Described as it
-    // is today; raised separately.
+    // In 1.0.14 the top-left corner moved by the drag times the zoom scale
+    // (react-rnd's position under `scale`), so the opposite corner drifted by
+    // about 10% of the drag.
     fixmeOnWebKit()
-    const SCALE = 0.9
     const a = await openScenario(page, 'annotations')
     const r = await a.imageRect()
     const car = await a.box('car').boundingBox()
@@ -73,10 +70,34 @@ test.describe('moving and resizing', () => {
 
     const [boxes] = await a.saveWithSpace()
     const saved = boxes.find((b) => b.id === 'ann-car')!
+    expectClose(saved.x, CAR.x - 30 / r.width)
+    expectClose(saved.y, CAR.y - 25 / r.height)
     expectClose(saved.w, CAR.w + 30 / r.width)
     expectClose(saved.h, CAR.h + 25 / r.height)
-    expectClose(saved.x, CAR.x - (30 * SCALE) / r.width)
-    expectClose(saved.y, CAR.y - (25 * SCALE) / r.height)
+    // the bottom-right corner has not moved
+    expectClose(saved.x + saved.w, CAR.x + CAR.w)
+    expectClose(saved.y + saved.h, CAR.y + CAR.h)
+  })
+
+  test('arrow keys move by 5 screen pixels at the current zoom, including right after zooming', async ({
+    page,
+  }) => {
+    // In 1.0.14 the step size came from the zoom scale at the last render, so
+    // the first arrow key after a zoom used the old scale.
+    const a = await openScenario(page, 'annotations')
+    await a.press('Tab')
+    await expect(a.box('car').getByTestId('bounding-box-delete')).toBeVisible()
+    const before = await a.imageRect()
+
+    await page.getByRole('button', { name: 'Zoom in' }).click()
+    await expect.poll(async () => (await a.imageRect()).width).toBeGreaterThan(before.width * 1.2)
+    await waitForStableBox(a.image)
+    const zoomed = await a.imageRect()
+
+    await a.press('ArrowRight')
+    const [boxes] = await a.saveWithSpace()
+    const saved = boxes.find((b) => b.id === 'ann-car')!
+    expectClose(saved.x, CAR.x + 5 / zoomed.width, 0.0005)
   })
 
   test('arrow keys move the selected box, and Shift+arrows resize it, by 5 screen pixels', async ({
