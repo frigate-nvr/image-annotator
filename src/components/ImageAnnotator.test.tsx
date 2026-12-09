@@ -231,21 +231,18 @@ describe('keyboard', () => {
       expect(selectedLabels()).toEqual(['car'])
     })
 
-    it('throws when there are no boxes', async () => {
-      // BUG (1.0.14): nextBox() reads bboxes[0].id with no boxes, so Tab throws
-      // a TypeError from the key handler, before e.preventDefault(). In a
-      // browser the Tab then also moves focus out of the editor. Described as
-      // it is today; to be fixed in its own pull request.
-      const { press, loadImage } = renderAnnotator()
+    it('does nothing when there are no boxes, and keeps focus in the editor', async () => {
+      // 1.0.14 threw a TypeError here (nextBox read bboxes[0].id), before
+      // preventDefault, so the Tab also moved focus out of the editor.
+      const { press, loadImage, editor } = renderAnnotator()
       loadImage()
       const captured = captureWindowErrors()
 
       await press('{Tab}')
       captured.stop()
 
-      expect(captured.errors).toContain(
-        "TypeError: Cannot read properties of undefined (reading 'id')"
-      )
+      expect(captured.errors).toEqual([])
+      expect(editor).toHaveFocus()
       expect(allBoxes()).toHaveLength(0)
     })
   })
